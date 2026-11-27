@@ -15,7 +15,7 @@ Gerber AccuMark kalıplarının (`C:\userroot\storage`) ve Gerber ayar klasörle
 
 ## Yeni bilgisayara kurulum
 
-1. Sağdaki **Releases** bölümünden en son **KalipYedek-Kurulum.exe**'yi indir.
+1. **[KalipYedek-Kurulum.exe dosyasını indir](https://github.com/TheBurzzz/kalip-yedek/raw/main/KalipYedek-Kurulum.exe)** (her zaman en son sürüm).
 2. Dosyaya çift tıkla. Windows "Bilgisayarınız korundu" derse **Ek bilgi → Yine de çalıştır**'a bas. İzin sorunca **Evet** de.
 3. Sihirbaz üç şey sorar: **neyi** yedekleyelim, **nereye**, **ne zaman**.
 4. Kurulum biter ve masaüstüne **Kalıp Yedek** kısayolu gelir.
