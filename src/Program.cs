@@ -10,7 +10,7 @@ namespace KalipYedek
 {
     internal static class Program
     {
-        public const string Surum = "1.2.0";
+        public const string Surum = "1.2.1";
         public const string TekKopyaAdi = "Local\\KalipYedek_Tek";
         public const string YedekSuruyorAdi = "Local\\KalipYedek_Yedekleniyor";
 

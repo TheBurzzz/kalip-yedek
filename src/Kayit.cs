@@ -95,13 +95,13 @@ namespace KalipYedek
 
         public static string GunAdi(DayOfWeek g) { return Tr.DateTimeFormat.GetDayName(g); }
 
-        /// <summary>"Bugün 11:58", "Yarın 11:58", "Cuma 04.12 · 11:58"</summary>
+        /// <summary>"Bugün · 11:58", "Yarın · 11:58", "4 Aralık Cuma · 11:58" (tarih saatle karışmasın diye ay adıyla)</summary>
         public static string GunVeSaat(DateTime t, DateTime simdi)
         {
             string gun;
             if (t.Date == simdi.Date) gun = "Bugün";
             else if (t.Date == simdi.Date.AddDays(1)) gun = "Yarın";
-            else gun = GunAdi(t) + " " + t.ToString("dd.MM", Tr);
+            else gun = t.Day + " " + Tr.DateTimeFormat.GetMonthName(t.Month) + " " + GunAdi(t);
             return gun + " · " + t.ToString("HH:mm", Tr);
         }
     }

@@ -27,6 +27,11 @@ namespace KalipYedek
                     a.Kaynak = @"C:\userroot\storage";
                     f = new SihirbazPencere(a, SihirbazPencere.Mod.Kurulum, mod[8] - '1');
                     break;
+                case "ana2":
+                    a.SonYedek = new DateTime(2026, 11, 25, 17, 52, 0);
+                    a.SonYedekKlasor = "25.11.2026";
+                    f = new AnaPencere(a);
+                    break;
                 default:
                     var p = new AnaPencere(a);
                     p.Onizle(mod);
