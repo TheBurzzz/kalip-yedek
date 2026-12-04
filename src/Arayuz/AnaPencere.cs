@@ -17,7 +17,14 @@ namespace KalipYedek
         readonly Label ilerlemeBaslik, ilerlemeSatir1, ilerlemeSatir2, ilerlemeSatir3;
         readonly IlerlemeCubugu cubuk;
         readonly DurumSimgesi sonucSimge;
-        readonly Label sonucBaslik, sonucMetin;
+        readonly Label sonucBaslik, sonucMetin, cikarYazisi;
+        readonly Label altBaslik, guncellemeBag;
+        NotifyIcon bildirimSimgesi;
+        GuncellemeBilgisi yeniSurum;
+        bool guncellemeBakildi, guncelleniyor;
+        bool? diskOnceVardi;
+        bool diskTakildi;
+        DateTime diskTakildiZamani = DateTime.MinValue;
         readonly YuvarlakDugme tekDugme, solDugme, sagDugme;
         readonly System.Windows.Forms.Timer ilerlemeSaati, diskSaati;
 
@@ -47,7 +54,15 @@ namespace KalipYedek
 
             var logo = new LogoKutusu { Bounds = new Rectangle(20, 18, 44, 44) };
             var baslik = new Label { AutoSize = true, Text = "Kalıp Yedek", Font = Tema.Kalin(15f), ForeColor = Tema.YaziRengi, BackColor = Tema.Arka, Location = new Point(74, 15) };
-            var alt = new Label { AutoSize = true, Text = "Gerber kalıplarının haftalık yedeği", Font = Tema.Yazi(9f), ForeColor = Tema.Soluk, BackColor = Tema.Arka, Location = new Point(76, 45) };
+            altBaslik = new Label { AutoSize = true, Text = AltBaslikMetni, Font = Tema.Yazi(9f), ForeColor = Tema.Soluk, BackColor = Tema.Arka, Location = new Point(76, 45) };
+            guncellemeBag = new Label
+            {
+                AutoSize = false, Bounds = new Rectangle(296, 45, 124, 20), TextAlign = ContentAlignment.MiddleRight, Visible = false,
+                Text = "Güncelleme var", Font = Tema.Yari(9f), ForeColor = Tema.Vurgu, BackColor = Tema.Arka, Cursor = Cursors.Hand
+            };
+            guncellemeBag.MouseEnter += delegate { if (!guncelleniyor) guncellemeBag.Font = new Font(guncellemeBag.Font, FontStyle.Underline); };
+            guncellemeBag.MouseLeave += delegate { guncellemeBag.Font = Tema.Yari(9f); };
+            guncellemeBag.Click += delegate { GuncellemeBaslat(); };
 
             // --- bilgi kartı
             bilgiKart = new Kart { Bounds = new Rectangle(20, 80, 400, 134) };
@@ -76,8 +91,9 @@ namespace KalipYedek
             sonucKart = new Kart { Bounds = new Rectangle(20, 80, 400, 134), Visible = false };
             sonucSimge = new DurumSimgesi { Bounds = new Rectangle(18, 16, 22, 22) };
             sonucBaslik = new Label { AutoSize = true, Font = Tema.Kalin(12f), ForeColor = Tema.YaziRengi, BackColor = Color.White, Location = new Point(48, 14) };
-            sonucMetin = new Label { AutoSize = false, Bounds = new Rectangle(18, 46, 368, 84), Font = Tema.Yazi(9.5f), ForeColor = Tema.YaziRengi, BackColor = Color.White };
-            sonucKart.Controls.AddRange(new Control[] { sonucSimge, sonucBaslik, sonucMetin });
+            sonucMetin = new Label { AutoSize = false, Bounds = new Rectangle(18, 46, 368, 58), Font = Tema.Yazi(9.5f), ForeColor = Tema.YaziRengi, BackColor = Color.White };
+            cikarYazisi = new Label { AutoSize = false, Bounds = new Rectangle(18, 104, 368, 22), Font = Tema.Kalin(10.5f), ForeColor = Tema.Basari, BackColor = Color.White, Text = "Diski çıkarabilirsin." };
+            sonucKart.Controls.AddRange(new Control[] { sonucSimge, sonucBaslik, sonucMetin, cikarYazisi });
 
             // --- düğmeler
             tekDugme = new YuvarlakDugme { Bounds = new Rectangle(20, 230, 400, 46), Text = "Şimdi yedekle" };
@@ -93,7 +109,7 @@ namespace KalipYedek
                 Text = "Created by Şamil Yeşil", Font = Tema.Yazi(8f), ForeColor = Tema.Silik, BackColor = Tema.Arka
             };
 
-            Controls.AddRange(new Control[] { logo, baslik, alt, ayarlarBag, bilgiKart, ilerlemeKart, sonucKart, tekDugme, solDugme, sagDugme, imza });
+            Controls.AddRange(new Control[] { logo, baslik, altBaslik, guncellemeBag, ayarlarBag, bilgiKart, ilerlemeKart, sonucKart, tekDugme, solDugme, sagDugme, imza });
             ResumeLayout(false);
             PerformLayout();
 
@@ -115,10 +131,134 @@ namespace KalipYedek
             return d;
         }
 
+        const string AltBaslikMetni = "Gerber kalıplarının haftalık yedeği";
+
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
             OneGetir();
+            GuncellemeyeBak();
+        }
+
+        // ------------------------------------------------------------------ program içinden güncelleme
+        void GuncellemeyeBak()
+        {
+            if (guncellemeBakildi) return;
+            guncellemeBakildi = true;
+            var t = new Thread(delegate ()
+            {
+                GuncellemeBilgisi b = Guncelleme.Kontrol();
+                if (b == null) return;
+                try
+                {
+                    BeginInvoke(new Action(delegate
+                    {
+                        yeniSurum = b;
+                        guncellemeBag.Text = "Güncelleme var";
+                        guncellemeBag.ForeColor = Tema.Vurgu;
+                        guncellemeBag.Visible = true;
+                        var ipucu = new ToolTip();
+                        ipucu.SetToolTip(guncellemeBag, "Sürüm " + b.Surum + " hazır" + (b.Notlar.Length > 0 ? ": " + b.Notlar : "") + "\nTıkla, program kendini güncellesin.");
+                    }));
+                }
+                catch { }
+            });
+            t.IsBackground = true;
+            t.Name = "Guncelleme";
+            t.Start();
+        }
+
+        void GuncellemeBaslat()
+        {
+            if (yeniSurum == null || guncelleniyor) return;
+            if (motor != null || hal == Hal.DiskBekleniyor)
+            {
+                MessageBox.Show(this, "Yedek sürerken güncellenemez. Yedek bitince tekrar bas.", "Kalıp Yedek", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            guncelleniyor = true;
+            guncellemeBag.Text = "İndiriliyor…";
+            guncellemeBag.ForeColor = Tema.Soluk;
+            guncellemeBag.Cursor = Cursors.Default;
+            GuncellemeBilgisi b = yeniSurum;
+            var t = new Thread(delegate ()
+            {
+                string yol = null;
+                string hata = null;
+                try { yol = Guncelleme.Indir(b); }
+                catch (Exception ex) { hata = ex.Message; Kayit.Yaz("Güncelleme indirilemedi: " + ex.Message); }
+                try
+                {
+                    BeginInvoke(new Action(delegate
+                    {
+                        if (yol == null)
+                        {
+                            guncelleniyor = false;
+                            guncellemeBag.Text = "Güncellenemedi";
+                            guncellemeBag.ForeColor = Tema.Uyari;
+                            guncellemeBag.Cursor = Cursors.Hand;
+                            MessageBox.Show(this, "Güncelleme indirilemedi:\n\n" + hata + "\n\nİnternet bağlantısını kontrol edip \"Güncellenemedi\" yazısına tekrar bas.", "Kalıp Yedek", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
+                        try
+                        {
+                            Kayit.Yaz("Güncelleme başlatılıyor: " + Program.Surum + " → " + b.Surum);
+                            Process.Start(new ProcessStartInfo(yol, "/guncelle " + Process.GetCurrentProcess().Id) { UseShellExecute = false, WorkingDirectory = Ayarlar.Klasor });
+                            Application.Exit();
+                        }
+                        catch (Exception ex)
+                        {
+                            guncelleniyor = false;
+                            guncellemeBag.Text = "Güncellenemedi";
+                            guncellemeBag.ForeColor = Tema.Uyari;
+                            guncellemeBag.Cursor = Cursors.Hand;
+                            Kayit.Yaz("Güncelleme başlatılamadı: " + ex.Message);
+                        }
+                    }));
+                }
+                catch { }
+            });
+            t.IsBackground = true;
+            t.Name = "GuncellemeIndir";
+            t.Start();
+        }
+
+        /// <summary>Güncelleme bitip program yeniden açılınca kısa bir süre "güncellendi" yazar.</summary>
+        public void GuncellendiGoster()
+        {
+            guncellemeBakildi = true;
+            altBaslik.Text = "Güncellendi: sürüm " + Program.Surum;
+            altBaslik.ForeColor = Tema.Basari;
+            var t = new System.Windows.Forms.Timer { Interval = 12000 };
+            t.Tick += delegate
+            {
+                t.Stop();
+                t.Dispose();
+                if (IsDisposed) return;
+                altBaslik.Text = AltBaslikMetni;
+                altBaslik.ForeColor = Tema.Soluk;
+            };
+            t.Start();
+        }
+
+        /// <summary>Windows bildirimi (sağ altta). Tıklayınca pencere öne gelir.</summary>
+        void Bildir(string baslik, string metin, ToolTipIcon tur)
+        {
+            try
+            {
+                if (bildirimSimgesi == null)
+                {
+                    bildirimSimgesi = new NotifyIcon { Icon = Tema.Simge, Text = "Kalıp Yedek" };
+                    bildirimSimgesi.BalloonTipClicked += delegate { OneGetir(); };
+                    bildirimSimgesi.Click += delegate { OneGetir(); };
+                }
+                bildirimSimgesi.Visible = true;
+                bildirimSimgesi.ShowBalloonTip(15000, baslik, metin, tur);
+            }
+            catch (Exception ex)
+            {
+                Kayit.Yaz("Bildirim gösterilemedi: " + ex.Message);
+            }
         }
 
         public void OneGetir()
@@ -145,7 +285,7 @@ namespace KalipYedek
                 sonYedekDeger.Text = "Henüz yok";
                 sonYedekDeger.ForeColor = Tema.Uyari;
             }
-            DiskYazisi(DiskiBul());
+            DiskDurumunuGuncelle();
 
             if (ayar.Hatirlatma.HasValue && ayar.Hatirlatma.Value > simdi)
             {
@@ -181,9 +321,24 @@ namespace KalipYedek
             return d;
         }
 
+        /// <summary>Diski bakar; pencere açıkken sonradan takıldıysa "şimdi yedekleyebilirsin" der.</summary>
+        void DiskDurumunuGuncelle()
+        {
+            DiskBilgi d = DiskiBul();
+            if (d == null) diskTakildi = false;
+            else if (diskOnceVardi == false) diskTakildi = true;
+            diskOnceVardi = d != null;
+            DiskYazisi(d);
+        }
+
         void DiskYazisi(DiskBilgi d)
         {
-            if (d != null)
+            if (d != null && diskTakildi)
+            {
+                diskDeger.Text = "Takıldı, şimdi yedekleyebilirsin";
+                diskDeger.ForeColor = Tema.Basari;
+            }
+            else if (d != null)
             {
                 string yer = ayar.HedefAltKlasor.Length > 0 ? ayar.YedekKoku(d) : d.Harf + " takılı";
                 diskDeger.Text = yer + " · " + Bicim.Boyut(d.Bos) + " boş";
@@ -212,11 +367,15 @@ namespace KalipYedek
 
         void DiskSaatiTik()
         {
-            if (hal == Hal.Bilgi) DiskYazisi(DiskiBul());
+            if (hal == Hal.Bilgi) DiskDurumunuGuncelle();
             else if (hal == Hal.DiskBekleniyor)
             {
                 DiskBilgi d = DiskiBul();
-                if (d != null) Baslat(d);
+                if (d != null)
+                {
+                    diskTakildiZamani = DateTime.Now;
+                    Baslat(d);
+                }
             }
         }
 
@@ -368,6 +527,12 @@ namespace KalipYedek
             if (kapatIstendi) { Close(); return; }
             SonucGoster(s);
             OneGetir();
+            if (s.Kaydedildi)
+                Bildir(s.Basarili ? "Yedek tamam · " + s.KlasorAdi : "Yedek alındı, uyarı var · " + s.KlasorAdi,
+                       s.Basarili ? "Diski çıkarabilirsin." : "Diski çıkarabilirsin. Uyarının ayrıntısı pencerede.",
+                       s.Basarili ? ToolTipIcon.Info : ToolTipIcon.Warning);
+            else if (!s.Iptal)
+                Bildir("Yedek alınamadı", s.Hata ?? "", ToolTipIcon.Error);
         }
 
         void SonucGoster(YedekSonucu s)
@@ -380,11 +545,10 @@ namespace KalipYedek
                 sonucBaslik.Text = (s.Basarili ? "Yedek tamam" : "Yedek alındı, uyarı var") + " · " + s.KlasorAdi;
                 sonucBaslik.ForeColor = s.Basarili ? Tema.Basari : Tema.Uyari;
                 metin = "Kopyalanan " + Bicim.Sayi(s.Kopyalanan) + (s.Baglanan > 0 ? " · önceki yedekten " + Bicim.Sayi(s.Baglanan) : "") + "\n";
-                if (s.Basarisiz > 0) metin += Bicim.Sayi(s.Basarisiz) + " dosya kopyalanamadı, sonraki yedekte tekrar denenecek.\n";
+                if (s.Basarisiz > 0) metin += Bicim.Sayi(s.Basarisiz) + " dosya kopyalanamadı, sonraki yedekte denenecek.\n";
                 else if (!s.KontrolTamam) metin += "Kontrolde " + Bicim.Sayi(s.KontrolHata) + " dosyada sorun çıktı (kayıt dosyasında).\n";
                 else metin += "Kontrol edildi, eksik yok.\n";
-                metin += "Süre " + Bicim.Sure(s.Sure) + (s.GolgeKullanildi ? "" : " · anlık fotoğraf alınamadı") + "\n";
-                metin += "Diski çıkarabilirsin.";
+                metin += "Süre " + Bicim.Sure(s.Sure) + (s.GolgeKullanildi ? "" : " · anlık fotoğraf alınamadı");
                 solDugme.Text = "Klasörü aç";
                 sagDugme.Text = "Tamam";
             }
@@ -406,6 +570,10 @@ namespace KalipYedek
                 solDugme.Text = "Kayıt dosyası";
                 sagDugme.Text = "Tekrar dene";
             }
+            // başarı ve durdurmada ayrı, kalın yeşil satır: "Diski çıkarabilirsin."
+            bool cikar = s.Kaydedildi || s.Iptal;
+            cikarYazisi.Visible = cikar;
+            sonucMetin.Height = (int)((cikar ? 58 : 84) * Tema.Olcek(this));
             sonucMetin.Text = metin;
         }
 
@@ -465,14 +633,23 @@ namespace KalipYedek
             }
             cubuk.Deger = oran;
             ilerlemeSatir3.Text = "Geçen süre " + Bicim.Sure(gecen) + kalan;
+            if ((DateTime.Now - diskTakildiZamani).TotalSeconds < 4) ilerlemeBaslik.Text = "Disk takıldı, yedek başladı…";
         }
 
 #if ONIZLEME
         public void Onizle(string mod)
         {
+            guncellemeBakildi = true;
+            if (mod == "takildi") return;   // gerçek disk saatiyle: önce yok, sonra takılır
             diskSaati.Stop();
             switch (mod)
             {
+                case "guncelleme":
+                    guncellemeBag.Visible = true;
+                    break;
+                case "guncellendi":
+                    GuncellendiGoster();
+                    break;
                 case "ilerleme":
                     HalAyarla(Hal.Yedekleniyor);
                     ilerlemeBaslik.Text = Asama.Yedekleniyor + "…";
@@ -524,6 +701,12 @@ namespace KalipYedek
         {
             ilerlemeSaati.Stop();
             diskSaati.Stop();
+            if (bildirimSimgesi != null)
+            {
+                bildirimSimgesi.Visible = false;
+                bildirimSimgesi.Dispose();
+                bildirimSimgesi = null;
+            }
             base.OnFormClosed(e);
         }
     }

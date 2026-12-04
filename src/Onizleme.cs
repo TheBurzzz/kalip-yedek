@@ -19,6 +19,24 @@ namespace KalipYedek
                 case "soru-hatirlat": a.SonYedek = simdi.AddDays(-7); f = new SoruPencere(a, SoruPencere.Tur.Hatirlat); break;
                 case "soru-kacti": f = new SoruPencere(a, SoruPencere.Tur.Kacti); break;
                 case "soru-kacti-disksiz": Diskler.Sahte = new List<DiskBilgi>(); f = new SoruPencere(a, SoruPencere.Tur.Kacti); break;
+                case "soru-disksiz":
+                case "soru-takildi":
+                case "takildi":
+                    {
+                        // disk önce yok; "takildi" modlarında 2 sn sonra takılmış gibi olur
+                        List<DiskBilgi> disk = Diskler.Sahte;
+                        Diskler.Sahte = new List<DiskBilgi>();
+                        a.SonYedek = simdi.AddDays(-7);
+                        if (mod == "takildi") { var ap = new AnaPencere(a); ap.Onizle(mod); f = ap; }
+                        else f = new SoruPencere(a, SoruPencere.Tur.Hatirlat);
+                        if (mod != "soru-disksiz")
+                        {
+                            var t = new Timer { Interval = 2000 };
+                            t.Tick += delegate { t.Stop(); Diskler.Sahte = disk; };
+                            t.Start();
+                        }
+                        break;
+                    }
                 case "kurulum": f = new KurulumPencere("x", a); ((KurulumPencere)f).OnizlemeDoldur(); break;
                 case "sihirbaz1":
                 case "sihirbaz2":

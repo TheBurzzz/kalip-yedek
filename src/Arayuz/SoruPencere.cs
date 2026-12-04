@@ -21,6 +21,10 @@ namespace KalipYedek
         readonly Ayarlar ayar;
         readonly Tur tur;
         bool secimYapildi;
+        readonly Label diskYazi;
+        readonly DurumSimgesi diskSimge;
+        readonly Timer diskSaati;
+        bool diskVardi, sonradanTakildi;
 
         public SoruPencere(Ayarlar a, Tur t)
         {
@@ -47,16 +51,15 @@ namespace KalipYedek
                 Text = t == Tur.Hatirlat ? "Kalıp yedeği zamanı" : Bicim.GunAdi(a.HaftalikGun) + " yedeği yapılmadı"
             };
             var alt = new Label { AutoSize = true, Font = Tema.Yazi(9.5f), ForeColor = Tema.Soluk, BackColor = Color.White, Location = new Point(73, 46), Text = SonYedekYazisi(simdi) };
-            DiskBilgi disk = Diskler.SeriIleBul(ayar.DiskSeri);
-            var diskYazi = new Label
-            {
-                AutoSize = true, Font = Tema.Yazi(9.5f), BackColor = Color.White, Location = new Point(73, 67),
-                ForeColor = disk != null ? Tema.Soluk : Tema.Uyari,
-                Text = disk != null ? "Yedek diski " + disk.Harf + " takılı" : "Yedek diski takılı değil, yedeklerken takman yeterli"
-            };
+            // disk satırı canlı: diski takınca yeşile döner ("şimdi yedekleyebilirsin")
+            diskSimge = new DurumSimgesi { Bounds = new Rectangle(74, 70, 14, 14), BackColor = Color.White };
+            diskYazi = new Label { AutoSize = true, Font = Tema.Yazi(9.5f), BackColor = Color.White, Location = new Point(92, 67) };
+            DiskDurumu(Diskler.SeriIleBul(ayar.DiskSeri), false);
+            diskSaati = new Timer { Interval = 1500 };
+            diskSaati.Tick += delegate { DiskDurumu(Diskler.SeriIleBul(ayar.DiskSeri), true); };
             var kapat = new KapatDugmesi { Bounds = new Rectangle(386, 8, 26, 26) };
             kapat.Click += delegate { Close(); };
-            Controls.AddRange(new Control[] { logo, baslik, alt, diskYazi, kapat });
+            Controls.AddRange(new Control[] { logo, baslik, alt, diskSimge, diskYazi, kapat });
 
             if (t == Tur.Hatirlat)
             {
@@ -89,6 +92,27 @@ namespace KalipYedek
             MouseDown += Surukle;
             ResumeLayout(false);
             PerformLayout();
+        }
+
+        void DiskDurumu(DiskBilgi d, bool canli)
+        {
+            if (d != null)
+            {
+                if (canli && !diskVardi) sonradanTakildi = true;
+                diskSimge.Durum = DurumSimgesi.Tur.Tamam;
+                diskYazi.Font = sonradanTakildi ? Tema.Yari(9.5f) : Tema.Yazi(9.5f);
+                diskYazi.ForeColor = sonradanTakildi ? Tema.Basari : Tema.Soluk;
+                diskYazi.Text = sonradanTakildi ? "Yedek diski takıldı, şimdi yedekleyebilirsin" : "Yedek diski " + d.Harf + " takılı";
+            }
+            else
+            {
+                sonradanTakildi = false;
+                diskSimge.Durum = DurumSimgesi.Tur.Uyari;
+                diskYazi.Font = Tema.Yazi(9.5f);
+                diskYazi.ForeColor = Tema.Uyari;
+                diskYazi.Text = "Yedek diski takılı değil, diski tak";
+            }
+            diskVardi = d != null;
         }
 
         string SonYedekYazisi(DateTime simdi)
@@ -160,6 +184,12 @@ namespace KalipYedek
             }
         }
 
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            diskSaati.Start();
+        }
+
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
@@ -176,6 +206,8 @@ namespace KalipYedek
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
+            diskSaati.Stop();
+            diskSaati.Dispose();
             // çarpıyla kapatılırsa 1 saat sonra tekrar sorar
             if (!secimYapildi)
             {

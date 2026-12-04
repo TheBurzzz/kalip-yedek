@@ -1,0 +1,4 @@
+surum=1.3.0
+boyut=166912
+sha256=0fdac9bb372829c7b22b925685eb4c34ce14b07003b054beb485e82598153287
+notlar=Disk takılınca ve yedek bitince bildirim, program içinden güncelleme

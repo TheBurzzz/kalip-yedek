@@ -51,6 +51,11 @@ namespace KalipYedek
                         AnaGoster();
                         ana.YedekBaslat();
                         break;
+                    case "guncellendi":
+                        Guncelleme.SonraTemizle();
+                        AnaGoster();
+                        ana.GuncellendiGoster();
+                        break;
                     default:
                         AnaGoster();
                         break;

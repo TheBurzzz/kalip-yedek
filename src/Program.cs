@@ -10,7 +10,7 @@ namespace KalipYedek
 {
     internal static class Program
     {
-        public const string Surum = "1.2.1";
+        public const string Surum = "1.3.0";
         public const string TekKopyaAdi = "Local\\KalipYedek_Tek";
         public const string YedekSuruyorAdi = "Local\\KalipYedek_Yedekleniyor";
 
@@ -38,6 +38,15 @@ namespace KalipYedek
                     if (!yonetici) { Yukselt(buExe, "/kaldir"); return 0; }
                     Kurulum.Kaldir();
                     return 0;
+                }
+
+                // Program içinden güncelleme: indirilen yeni sürüm kendini yerine koyar.
+                if (komut == "guncelle")
+                {
+                    if (!yonetici) { Yukselt(buExe, string.Join(" ", args)); return 0; }
+                    int eskiPid;
+                    int.TryParse(args.Length > 1 ? args[1] : "0", out eskiPid);
+                    return Guncelleme.Uygula(eskiPid);
                 }
 
                 // İlk çalıştırma (masaüstündeki kurulum dosyası) ya da kurulum eksik: kur.

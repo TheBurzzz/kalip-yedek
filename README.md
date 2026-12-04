@@ -10,7 +10,8 @@ Gerber AccuMark kalıplarının (`C:\userroot\storage`) ve Gerber ayar klasörle
 - Yedek, harici diskte tarihli bir klasöre alınır. Örneğin `E:\27.11.2026\storage`. Yanında Gerber ayar klasörleri de bulunur: `bprmtbl`, `system`, `csvtools`, `batch`.
 - Sadece değişen dosyalar kopyalanır, değişmeyenler önceki yedekten bağlanır (NTFS sabit bağlantı). Buna rağmen her tarihli klasör tek başına tam bir yedektir. Haftalık yedek birkaç dakika sürer ve diskte neredeyse yer kaplamaz.
 - Yedek, diskin anlık fotoğrafından (Windows Birim Gölge Kopyası) alınır. Bu yüzden yedek sürerken Gerber'de çalışmaya devam edilebilir.
-- Yedek diski takılı değilse takmanı ister. Diskin harfi değişse de diski tanır. Yedek bitince "Diski çıkarabilirsin" der.
+- Yedek diski takılı değilse pencere bunu söyler. Diski takınca aynı satır yeşile döner: **"Yedek diski takıldı, şimdi yedekleyebilirsin"**. Diskin harfi değişse de diski tanır.
+- Yedek bitince pencerede ve Windows bildiriminde **"Diski çıkarabilirsin"** yazar.
 - O hafta yedek alınmazsa bilgisayar açılınca sorar.
 
 ## Yeni bilgisayara kurulum
@@ -23,6 +24,10 @@ Gerber AccuMark kalıplarının (`C:\userroot\storage`) ve Gerber ayar klasörle
 Eski yedeklerin bulunduğu diski seçersen yeni bilgisayardaki ilk yedek de kısa sürer.
 
 ![Kurulum sihirbazı](docs/sihirbaz.png)
+
+## Güncelleme
+
+Kurulum dosyasını tekrar çalıştırmak gerekmez. Program açılınca GitHub'da yeni sürüm var mı diye bakar. Varsa sağ üstte **Güncelleme var** yazar. Ona basınca program yeni sürümü indirir, doğrular, kendini değiştirir ve yeniden açılır. Ayarlar ve yedekler olduğu gibi kalır. Yedek sürerken güncelleme yapılmaz.
 
 ## Yedekten geri yükleme
 
@@ -46,12 +51,19 @@ Programın sağ üstündeki **Ayarlar**: neyin yedekleneceği, yedeğin nereye a
 |---|---|
 | Program | `C:\KalipYedek\KalipYedek.exe` |
 | Ayarlar | `C:\KalipYedek\ayarlar.txt` |
+| İndirilen güncelleme (geçici) | `C:\KalipYedek\guncelleme\` |
 | İş kaydı | `C:\KalipYedek\kayit\` |
 | Her yedeğin içinde | `KalipYedek-liste.txt` (dosya listesi), `Kalıp Yedek bilgisi.txt` |
 
 ## Derleme
 
 .NET SDK 8 ile `dotnet build -c Release` komutu `bin/Release/net48/KalipYedek.exe` dosyasını üretir. Program .NET Framework 4.8 kullanır, bu da Windows 10/11'de hazır gelir. Zamanlama ve liste mantığının testleri için: `cd test && dotnet run`.
+
+Yeni sürüm yayınlamak için:
+
+1. `src/Program.cs` (`Surum`) ve `KalipYedek.csproj` (`Version`) içinde sürümü artır.
+2. Derle ve exe'yi depo köküne `KalipYedek-Kurulum.exe` adıyla koy.
+3. `surum.txt` dosyasını güncelle: `surum`, `boyut` (bayt), `sha256`, `notlar`. Program bu dosyaya bakar; boyut ya da SHA-256 tutmazsa güncellemeyi uygulamaz.
 
 ---
 
