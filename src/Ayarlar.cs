@@ -138,7 +138,7 @@ namespace KalipYedek
                 {
                     Directory.CreateDirectory(Klasor);
                     var sb = new StringBuilder();
-                    sb.Append("# Kalıp Yedek ayarları\r\n");
+                    sb.Append("# " + Program.Ad + " ayarları\r\n");
                     sb.Append("kaynak=").Append(Kaynak).Append("\r\n");
                     sb.Append("ek_klasorler=").Append(string.Join(";", EkKlasorler)).Append("\r\n");
                     sb.Append("disk_seri=").Append(DiskSeri.ToString("X8", Inv)).Append("\r\n");

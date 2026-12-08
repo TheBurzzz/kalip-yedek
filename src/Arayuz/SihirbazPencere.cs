@@ -48,7 +48,7 @@ namespace KalipYedek
             SuspendLayout();
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
-            Text = m == Mod.Kurulum ? "Kalıp Yedek — Kurulum" : "Kalıp Yedek — Ayarlar";
+            Text = Program.Ad + (m == Mod.Kurulum ? " — Kurulum" : " — Ayarlar");
             Icon = Tema.Simge;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -63,7 +63,7 @@ namespace KalipYedek
             var baslik = new Label
             {
                 AutoSize = true, Font = Tema.Kalin(14f), ForeColor = Tema.YaziRengi, BackColor = Tema.Arka, Location = new Point(78, 17),
-                Text = m == Mod.Kurulum ? "Kalıp Yedek kurulumu" : "Kalıp Yedek ayarları"
+                Text = Program.Ad + (m == Mod.Kurulum ? " kurulumu" : " ayarları")
             };
             adimYazisi = new Label { AutoSize = true, Font = Tema.Yazi(9f), ForeColor = Tema.Soluk, BackColor = Tema.Arka, Location = new Point(80, 46) };
             var kart = new Kart { Bounds = new Rectangle(24, 80, 492, 318) };
@@ -326,19 +326,19 @@ namespace KalipYedek
                 string ad = Path.GetFileName(p);
                 if (string.IsNullOrEmpty(ad))
                 {
-                    MessageBox.Show(this, "Bütün bir disk seçilemez, bir klasör seç.", "Kalıp Yedek", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(this, "Bütün bir disk seçilemez, bir klasör seç.", Program.Ad, MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
                 if (string.Equals(ad, "storage", StringComparison.OrdinalIgnoreCase) || string.Equals(p, kaynakKutu.Text.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
                 {
-                    MessageBox.Show(this, "Bu klasör zaten kalıp klasörü olarak yedekleniyor.", "Kalıp Yedek", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(this, "Bu klasör zaten kalıp klasörü olarak yedekleniyor.", Program.Ad, MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
                 foreach (object o in ekListe.Items)
                 {
                     if (string.Equals(Path.GetFileName(((string)o).TrimEnd('\\')), ad, StringComparison.OrdinalIgnoreCase))
                     {
-                        MessageBox.Show(this, "Listede aynı adlı bir klasör var (" + ad + "). Yedekte iki klasör aynı adı taşıyamaz.", "Kalıp Yedek", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show(this, "Listede aynı adlı bir klasör var (" + ad + "). Yedekte iki klasör aynı adı taşıyamaz.", Program.Ad, MessageBoxButtons.OK, MessageBoxIcon.Information);
                         return;
                     }
                 }
@@ -364,19 +364,19 @@ namespace KalipYedek
                 string kok = Path.GetPathRoot(p);
                 if (string.IsNullOrEmpty(kok) || kok.StartsWith(@"\\", StringComparison.Ordinal))
                 {
-                    MessageBox.Show(this, "Ağ klasörü seçilemez; bilgisayara takılı bir disk seç.", "Kalıp Yedek", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(this, "Ağ klasörü seçilemez; bilgisayara takılı bir disk seç.", Program.Ad, MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
                 string kaynak = kaynakKutu.Text.TrimEnd('\\');
                 if (kaynak.Length > 0 && (p + "\\").StartsWith(kaynak + "\\", StringComparison.OrdinalIgnoreCase))
                 {
-                    MessageBox.Show(this, "Yedek, kalıp klasörünün içine alınamaz.", "Kalıp Yedek", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(this, "Yedek, kalıp klasörünün içine alınamaz.", Program.Ad, MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
                 DiskBilgi b = Diskler.Bilgi(kok);
                 if (b == null)
                 {
-                    MessageBox.Show(this, "Bu disk okunamadı.", "Kalıp Yedek", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, "Bu disk okunamadı.", Program.Ad, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
                 DiskSec(b, p.Substring(kok.Length).Trim('\\'));
@@ -401,7 +401,7 @@ namespace KalipYedek
             {
                 if (!Directory.Exists(kaynakKutu.Text))
                 {
-                    MessageBox.Show(this, "Kalıp klasörü bulunamadı. \"Değiştir…\" ile Gerber'in storage klasörünü seç.", "Kalıp Yedek", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(this, "Kalıp klasörü bulunamadı. \"Değiştir…\" ile Gerber'in storage klasörünü seç.", Program.Ad, MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
                 SayfaGoster(1);
@@ -410,7 +410,7 @@ namespace KalipYedek
             if (sayfa == 1)
             {
                 if (secilenDisk == null &&
-                    MessageBox.Show(this, "Yedek yeri seçilmedi. Diski sonra takıp Ayarlar'dan seçebilirsin.\n\nDisk seçmeden devam edilsin mi?", "Kalıp Yedek", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                    MessageBox.Show(this, "Yedek yeri seçilmedi. Diski sonra takıp Ayarlar'dan seçebilirsin.\n\nDisk seçmeden devam edilsin mi?", Program.Ad, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                     return;
                 SayfaGoster(2);
                 return;

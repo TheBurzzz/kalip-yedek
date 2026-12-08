@@ -43,7 +43,7 @@ namespace KalipYedek
             SuspendLayout();
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
-            Text = "Kalıp Yedek";
+            Text = Program.Ad;
             Icon = Tema.Simge;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -53,7 +53,7 @@ namespace KalipYedek
             ClientSize = new Size(440, 318);
 
             var logo = new LogoKutusu { Bounds = new Rectangle(20, 18, 44, 44) };
-            var baslik = new Label { AutoSize = true, Text = "Kalıp Yedek", Font = Tema.Kalin(15f), ForeColor = Tema.YaziRengi, BackColor = Tema.Arka, Location = new Point(74, 15) };
+            var baslik = new Label { AutoSize = true, Text = Program.Ad, Font = Tema.Kalin(15f), ForeColor = Tema.YaziRengi, BackColor = Tema.Arka, Location = new Point(74, 15) };
             altBaslik = new Label { AutoSize = true, Text = AltBaslikMetni, Font = Tema.Yazi(9f), ForeColor = Tema.Soluk, BackColor = Tema.Arka, Location = new Point(76, 45) };
             guncellemeBag = new Label
             {
@@ -173,7 +173,7 @@ namespace KalipYedek
             if (yeniSurum == null || guncelleniyor) return;
             if (motor != null || hal == Hal.DiskBekleniyor)
             {
-                MessageBox.Show(this, "Yedek sürerken güncellenemez. Yedek bitince tekrar bas.", "Kalıp Yedek", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, "Yedek sürerken güncellenemez. Yedek bitince tekrar bas.", Program.Ad, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             guncelleniyor = true;
@@ -197,7 +197,7 @@ namespace KalipYedek
                             guncellemeBag.Text = "Güncellenemedi";
                             guncellemeBag.ForeColor = Tema.Uyari;
                             guncellemeBag.Cursor = Cursors.Hand;
-                            MessageBox.Show(this, "Güncelleme indirilemedi:\n\n" + hata + "\n\nİnternet bağlantısını kontrol edip \"Güncellenemedi\" yazısına tekrar bas.", "Kalıp Yedek", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            MessageBox.Show(this, "Güncelleme indirilemedi:\n\n" + hata + "\n\nİnternet bağlantısını kontrol edip \"Güncellenemedi\" yazısına tekrar bas.", Program.Ad, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return;
                         }
                         try
@@ -248,7 +248,7 @@ namespace KalipYedek
             {
                 if (bildirimSimgesi == null)
                 {
-                    bildirimSimgesi = new NotifyIcon { Icon = Tema.Simge, Text = "Kalıp Yedek" };
+                    bildirimSimgesi = new NotifyIcon { Icon = Tema.Simge, Text = Program.Ad };
                     bildirimSimgesi.BalloonTipClicked += delegate { OneGetir(); };
                     bildirimSimgesi.Click += delegate { OneGetir(); };
                 }
@@ -361,7 +361,7 @@ namespace KalipYedek
             }
             ayar.Kaydet();
             if (!Zamanlayici.KontrolGoreviKur(Kurulum.HedefExe, ayar.HaftalikGun, ayar.HaftalikSaat))
-                MessageBox.Show(this, "Hatırlatma saati Windows'a kaydedilemedi. Ayrıntı: " + Kayit.Dosya, "Kalıp Yedek", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Hatırlatma saati Windows'a kaydedilemedi. Ayrıntı: " + Kayit.Dosya, Program.Ad, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             Yenile();
         }
 
@@ -422,7 +422,7 @@ namespace KalipYedek
                     HalAyarla(Hal.Bilgi);
                     break;
                 case Hal.Yedekleniyor:
-                    if (motor != null && MessageBox.Show(this, "Yedek durdurulsun mu? Yarım kalan klasör silinecek.", "Kalıp Yedek", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                    if (motor != null && MessageBox.Show(this, "Yedek durdurulsun mu? Yarım kalan klasör silinecek.", Program.Ad, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                     {
                         motor.Iptal();
                         tekDugme.Enabled = false;
@@ -459,7 +459,7 @@ namespace KalipYedek
             if (d == null && ayar.DiskSeri == 0)
             {
                 // yeni bilgisayarda yedek yeri henüz seçilmemiş: önce seçtir
-                MessageBox.Show(this, "Yedeklerin alınacağı yer henüz seçilmedi. Şimdi seçelim.", "Kalıp Yedek", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, "Yedeklerin alınacağı yer henüz seçilmedi. Şimdi seçelim.", Program.Ad, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 AyarlariAc(1);
                 d = DiskiBul();
                 if (d == null) return;
@@ -683,7 +683,7 @@ namespace KalipYedek
         {
             if (motor != null && !kapatIstendi)
             {
-                DialogResult c = MessageBox.Show(this, "Yedek henüz bitmedi.\n\nDurdurup kapatayım mı?", "Kalıp Yedek", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                DialogResult c = MessageBox.Show(this, "Yedek henüz bitmedi.\n\nDurdurup kapatayım mı?", Program.Ad, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
                 e.Cancel = true;
                 if (c == DialogResult.Yes)
                 {

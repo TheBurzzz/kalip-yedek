@@ -300,7 +300,7 @@ namespace KalipYedek
                     ayar.Kaydet();
                 }
                 s.Sure = sure.Elapsed;
-                BilgiYaz(Path.Combine(gecici, "Kalıp Yedek bilgisi.txt"), s, kaynakYollari, ad);
+                BilgiYaz(Path.Combine(gecici, Program.Ad + " bilgisi.txt"), s, kaynakYollari, ad);
                 string son = Path.Combine(kok, ad);
                 int adHatasi = 0;
                 for (int deneme = 0; deneme < 15; deneme++)
@@ -434,7 +434,7 @@ namespace KalipYedek
             try
             {
                 var sb = new StringBuilder();
-                sb.Append("Kalıp Yedek — ").Append(ad).Append("\r\n");
+                sb.Append(Program.Ad + " — ").Append(ad).Append("\r\n");
                 sb.Append("Alındığı zaman : ").Append(s.Zaman.ToString("dd.MM.yyyy HH:mm", Bicim.Tr)).Append("\r\n");
                 sb.Append("Yedeklenenler  : ").Append(kaynaklar.Count > 0 ? kaynaklar[0] : "").Append("\r\n");
                 for (int i = 1; i < kaynaklar.Count; i++) sb.Append("                 ").Append(kaynaklar[i]).Append("  (Gerber ayarları)\r\n");

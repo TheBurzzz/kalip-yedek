@@ -59,6 +59,8 @@ Programın sağ üstündeki **Ayarlar**: neyin yedekleneceği, yedeğin nereye a
 
 .NET SDK 8 ile `dotnet build -c Release` komutu `bin/Release/net48/KalipYedek.exe` dosyasını üretir. Program .NET Framework 4.8 kullanır, bu da Windows 10/11'de hazır gelir. Zamanlama ve liste mantığının testleri için: `cd test && dotnet run`.
 
+Simge `python3 araclar/simge.py` ile çizilir (Pillow ve Shapely gerekir). Bu komut `simge.ico`, `logo.png` ve `logo_kucuk.png` dosyalarını üretir. Küçük boylarda sade, büyükte dikiş payı çizgili hâli kullanılır.
+
 Yeni sürüm yayınlamak için:
 
 1. `src/Program.cs` (`Surum`) ve `KalipYedek.csproj` (`Version`) içinde sürümü artır.

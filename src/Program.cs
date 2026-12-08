@@ -10,7 +10,9 @@ namespace KalipYedek
 {
     internal static class Program
     {
-        public const string Surum = "1.3.1";
+        public const string Surum = "1.4.0";
+        /// <summary>Programın görünen adı (pencere, kısayol, bildirim). Klasör ve görev adları değişmez.</summary>
+        public const string Ad = "Kalıp Yedek";
         public const string TekKopyaAdi = "Local\\KalipYedek_Tek";
         public const string YedekSuruyorAdi = "Local\\KalipYedek_Yedekleniyor";
 
@@ -126,7 +128,7 @@ namespace KalipYedek
             catch (Win32Exception ex)
             {
                 if (ex.NativeErrorCode == 1223)
-                    MessageBox.Show("Kalıp Yedek'in çalışması için Windows'un sorduğu izne \"Evet\" demen gerekiyor.", "Kalıp Yedek", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Programın çalışması için Windows'un sorduğu izne \"Evet\" demen gerekiyor.", Ad, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 else
                     BeklenmedikHata(ex);
             }
@@ -140,7 +142,7 @@ namespace KalipYedek
             if (Interlocked.Exchange(ref hataAcik, 1) == 1) return;
             try
             {
-                MessageBox.Show("Beklenmedik bir hata oldu:\n\n" + (ex != null ? ex.Message : "?") + "\n\nAyrıntı: " + Kayit.Dosya, "Kalıp Yedek", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Beklenmedik bir hata oldu:\n\n" + (ex != null ? ex.Message : "?") + "\n\nAyrıntı: " + Kayit.Dosya, Ad, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             catch { }
             finally

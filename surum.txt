@@ -1,4 +1,4 @@
-surum=1.3.1
-boyut=166912
-sha256=1292b15e684a0b95a5b65db7a41ea8a62fb7d6b8662ace3e957eabf5f437e84e
-notlar=Program içinden güncelleme denemesi
+surum=1.4.0
+boyut=194048
+sha256=36854124e752b98f1ec5acecbbe3bf7b97f81d1f18bd6a16e9af9107f266003f
+notlar=Yeni simge: kalıp ve harici disk

@@ -133,6 +133,7 @@ namespace KalipYedek
                 Ayarlar a = Ayarlar.Yukle();
                 Zamanlayici.KontrolGoreviKur(Kurulum.HedefExe, a.HaftalikGun, a.HaftalikSaat);
                 Zamanlayici.AcGoreviKur(Kurulum.HedefExe);
+                Kurulum.KisayolYenile(Kurulum.HedefExe);
                 Kayit.Yaz("Güncellendi: " + Program.Surum);
                 Process.Start(new ProcessStartInfo(Kurulum.HedefExe, "/guncellendi") { UseShellExecute = false, WorkingDirectory = Ayarlar.Klasor });
                 return 0;
@@ -140,7 +141,7 @@ namespace KalipYedek
             catch (Exception ex)
             {
                 Kayit.Yaz("Güncelleme uygulanamadı: " + ex);
-                MessageBox.Show("Güncelleme tamamlanamadı:\n\n" + ex.Message + "\n\nProgram eski sürümüyle açılacak.", "Kalıp Yedek", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Güncelleme tamamlanamadı:\n\n" + ex.Message + "\n\nProgram eski sürümüyle açılacak.", Program.Ad, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 try { Process.Start(new ProcessStartInfo(Kurulum.HedefExe, "/ac") { UseShellExecute = false, WorkingDirectory = Ayarlar.Klasor }); } catch { }
                 return 1;
             }

@@ -118,6 +118,12 @@ namespace KalipYedek
         [DllImport("user32.dll")]
         public static extern bool ReleaseCapture();
 
+        public const int SHCNE_UPDATEITEM = 0x00002000, SHCNE_ASSOCCHANGED = 0x08000000;
+        public const uint SHCNF_PATHW = 0x0005;
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        public static extern void SHChangeNotify(int olay, uint bayrak, string yol1, string yol2);
+
         [DllImport("user32.dll")]
         public static extern IntPtr SendMessage(IntPtr h, int mesaj, IntPtr w, IntPtr l);
 

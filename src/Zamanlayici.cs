@@ -37,7 +37,7 @@ namespace KalipYedek
             sb.Append("<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n");
             sb.Append("<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\r\n");
             sb.Append("  <RegistrationInfo>\r\n");
-            sb.Append("    <Author>Kalıp Yedek</Author>\r\n");
+            sb.Append("    <Author>" + Program.Ad + "</Author>\r\n");
             sb.Append("    <Description>").Append(X(aciklama)).Append("</Description>\r\n");
             sb.Append("  </RegistrationInfo>\r\n");
             sb.Append("  <Triggers>").Append(tetikleyiciler.Replace("{KULLANICI}", k)).Append("</Triggers>\r\n");
@@ -87,19 +87,19 @@ namespace KalipYedek
                 "\r\n    <LogonTrigger>\r\n      <Enabled>true</Enabled>\r\n      <UserId>{KULLANICI}</UserId>\r\n      <Delay>PT1M</Delay>\r\n    </LogonTrigger>" +
                 "\r\n    <CalendarTrigger>\r\n      <StartBoundary>" + Tarih(bas) + "</StartBoundary>\r\n      <Enabled>true</Enabled>\r\n" +
                 "      <ScheduleByDay>\r\n        <DaysInterval>1</DaysInterval>\r\n      </ScheduleByDay>\r\n    </CalendarTrigger>\r\n  ";
-            string aciklama = "Kalıp Yedek: her " + Bicim.GunAdi(gun) + " " + saat.ToString(@"hh\:mm", Inv) + "'de yedek hatırlatır; yedek kaçarsa bilgisayar açılınca sorar.";
+            string aciklama = Program.Ad + ": her " + Bicim.GunAdi(gun) + " " + saat.ToString(@"hh\:mm", Inv) + "'de yedek hatırlatır; yedek kaçarsa bilgisayar açılınca sorar.";
             return Kaydet(KontrolGorevi, GorevXml(aciklama, tet, exe, "/kontrol", "IgnoreNew"));
         }
 
         public static bool AcGoreviKur(string exe)
         {
-            return Kaydet(AcGorevi, GorevXml("Kalıp Yedek penceresini her seferinde izin sormadan açar (masaüstü kısayolu kullanır).", "", exe, "/ac", "Parallel"));
+            return Kaydet(AcGorevi, GorevXml(Program.Ad + " penceresini her seferinde izin sormadan açar (masaüstü kısayolu kullanır).", "", exe, "/ac", "Parallel"));
         }
 
         public static bool HatirlatmaKur(string exe, DateTime zaman)
         {
             string tet = "\r\n    <TimeTrigger>\r\n      <StartBoundary>" + Tarih(zaman) + "</StartBoundary>\r\n      <Enabled>true</Enabled>\r\n    </TimeTrigger>\r\n  ";
-            return Kaydet(HatirlatGorevi, GorevXml("Kalıp Yedek: seçtiğin saatte yedek hatırlatması.", tet, exe, "/hatirlat", "IgnoreNew"));
+            return Kaydet(HatirlatGorevi, GorevXml(Program.Ad + ": seçtiğin saatte yedek hatırlatması.", tet, exe, "/hatirlat", "IgnoreNew"));
         }
 
         public static void HatirlatmaSil()

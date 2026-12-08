@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace KalipYedek
 {
-    /// <summary>Renkler, yazı tipleri ve çizim yardımcıları. Kalıp Yedek'in rengi mor.</summary>
+    /// <summary>Renkler, yazı tipleri ve çizim yardımcıları. Programın rengi mor.</summary>
     internal static class Tema
     {
         public static readonly Color Arka = Color.FromArgb(246, 245, 251);
@@ -52,49 +52,38 @@ namespace KalipYedek
             return p;
         }
 
-        static readonly PointF[] Tisort =
-        {
-            new PointF(0.40f, 0.10f), new PointF(0.45f, 0.16f), new PointF(0.50f, 0.18f), new PointF(0.55f, 0.16f), new PointF(0.60f, 0.10f),
-            new PointF(0.78f, 0.16f), new PointF(0.95f, 0.36f), new PointF(0.84f, 0.46f), new PointF(0.74f, 0.38f), new PointF(0.74f, 0.92f),
-            new PointF(0.26f, 0.92f), new PointF(0.26f, 0.38f), new PointF(0.16f, 0.46f), new PointF(0.05f, 0.36f), new PointF(0.22f, 0.16f)
-        };
+        static Image logoBuyuk, logoKucuk;
 
-        /// <summary>Logo: mor kare içinde dairesel yedek oku ve tişört (kalıp).</summary>
+        static Image Kaynak(string ad)
+        {
+            try
+            {
+                using (var st = typeof(Tema).Assembly.GetManifestResourceStream(ad))
+                    return st == null ? null : new Bitmap(st);
+            }
+            catch { return null; }
+        }
+
+        /// <summary>Program logosu (simgeyle aynı): mor zemin, ön beden kalıbı ve harici disk.
+        /// Küçük boylarda sade, büyükte dikiş payı çizgili resim kullanılır.</summary>
         public static void LogoCiz(Graphics g, RectangleF r)
         {
-            g.SmoothingMode = SmoothingMode.AntiAlias;
             float s = Math.Min(r.Width, r.Height);
-            using (GraphicsPath yol = Yuvarlak(r, s * 0.24f))
-            using (var b = new LinearGradientBrush(r, Color.FromArgb(136, 104, 255), Color.FromArgb(90, 54, 228), 90f))
-                g.FillPath(b, yol);
-
-            float cx = r.X + r.Width / 2, cy = r.Y + r.Height / 2;
-            float R = s * 0.33f, kal = s * 0.075f;
-            using (var p = new Pen(Color.White, kal))
+            Image im;
+            if (s >= 72) { if (logoBuyuk == null) logoBuyuk = Kaynak("logo.png"); im = logoBuyuk; }
+            else { if (logoKucuk == null) logoKucuk = Kaynak("logo_kucuk.png"); im = logoKucuk; }
+            if (im == null)
             {
-                p.StartCap = LineCap.Round;
-                p.EndCap = LineCap.Flat;
-                g.DrawArc(p, cx - R, cy - R, 2 * R, 2 * R, -50f, 290f);
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                using (GraphicsPath yol = Yuvarlak(r, s * 0.24f))
+                using (var b = new LinearGradientBrush(r, Color.FromArgb(136, 104, 255), Color.FromArgb(90, 54, 228), 90f))
+                    g.FillPath(b, yol);
+                return;
             }
-            double a = 240 * Math.PI / 180;
-            var uc = new PointF(cx + R * (float)Math.Cos(a), cy + R * (float)Math.Sin(a));
-            float tx = -(float)Math.Sin(a), ty = (float)Math.Cos(a);
-            float nx = (float)Math.Cos(a), ny = (float)Math.Sin(a);
-            float L = s * 0.12f, W = s * 0.105f;
-            var ok = new[]
-            {
-                new PointF(uc.X + tx * L, uc.Y + ty * L),
-                new PointF(uc.X + nx * W, uc.Y + ny * W),
-                new PointF(uc.X - nx * W, uc.Y - ny * W)
-            };
-            float ts = s * 0.36f, ox = cx - ts / 2, oy = cy - ts / 2 + s * 0.005f;
-            var tis = new PointF[Tisort.Length];
-            for (int i = 0; i < Tisort.Length; i++) tis[i] = new PointF(ox + Tisort[i].X * ts, oy + Tisort[i].Y * ts);
-            using (var b = new SolidBrush(Color.White))
-            {
-                g.FillPolygon(b, ok);
-                g.FillPolygon(b, tis);
-            }
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            g.CompositingQuality = CompositingQuality.HighQuality;
+            g.DrawImage(im, new RectangleF(r.X + (r.Width - s) / 2, r.Y + (r.Height - s) / 2, s, s));
         }
 
         static Icon simge;

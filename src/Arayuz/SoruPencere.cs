@@ -38,7 +38,7 @@ namespace KalipYedek
             ShowInTaskbar = true;
             TopMost = true;
             BackColor = Color.White;
-            Text = "Kalıp Yedek";
+            Text = Program.Ad;
             Icon = Tema.Simge;
             Font = Tema.Yazi(9.75f);
             ClientSize = new Size(420, 176);

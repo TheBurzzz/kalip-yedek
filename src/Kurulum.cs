@@ -15,7 +15,58 @@ namespace KalipYedek
 
         public static string KisayolYolu
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Kalıp Yedek.lnk"); }
+            get { return Path.Combine(Masaustu, Program.Ad + ".lnk"); }
+        }
+
+        static string Masaustu { get { return Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory); } }
+
+        /// <summary>Programın eski adlarıyla kalmış kısayollar (ad değişince silinir).</summary>
+        static readonly string[] EskiAdlar = { "Kalıp Yedek" };
+
+        static IEnumerable<string> EskiKisayollar()
+        {
+            foreach (string ad in EskiAdlar)
+            {
+                string yol = Path.Combine(Masaustu, ad + ".lnk");
+                if (!string.Equals(yol, KisayolYolu, StringComparison.OrdinalIgnoreCase)) yield return yol;
+            }
+        }
+
+        /// <summary>Güncellemeden sonra: kısayol varsa (eski ya da yeni adla) yeni adla baştan oluşturur,
+        /// eski adlı kısayolu siler ve Windows'a simgeleri yenilemesini söyler.</summary>
+        public static void KisayolYenile(string exe)
+        {
+            bool vardi = File.Exists(KisayolYolu);
+            foreach (string eski in EskiKisayollar())
+            {
+                if (!File.Exists(eski)) continue;
+                vardi = true;
+                try { File.Delete(eski); } catch (Exception ex) { Kayit.Yaz("Eski kısayol silinemedi: " + ex.Message); }
+            }
+            if (vardi)
+            {
+                try { KisayolOlustur(exe); }
+                catch (Exception ex) { Kayit.Yaz("Kısayol oluşturulamadı: " + ex.Message); }
+            }
+            SimgeleriYenile(exe);
+        }
+
+        public static void EskiKisayollariSil()
+        {
+            foreach (string eski in EskiKisayollar())
+                try { if (File.Exists(eski)) File.Delete(eski); } catch { }
+        }
+
+        /// <summary>Simge değişince masaüstü eski simgeyi göstermesin.</summary>
+        public static void SimgeleriYenile(string exe)
+        {
+            try
+            {
+                Yerel.SHChangeNotify(Yerel.SHCNE_UPDATEITEM, Yerel.SHCNF_PATHW, exe, null);
+                if (File.Exists(KisayolYolu)) Yerel.SHChangeNotify(Yerel.SHCNE_UPDATEITEM, Yerel.SHCNF_PATHW, KisayolYolu, null);
+                Yerel.SHChangeNotify(Yerel.SHCNE_ASSOCCHANGED, 0, null, null);
+            }
+            catch { }
         }
 
         public static bool KuruluMu()
@@ -85,14 +136,16 @@ namespace KalipYedek
         {
             Zamanlayici.HepsiniSil();
             try { if (File.Exists(KisayolYolu)) File.Delete(KisayolYolu); } catch { }
+            foreach (string eski in EskiKisayollar())
+                try { if (File.Exists(eski)) File.Delete(eski); } catch { }
             Ayarlar a = Ayarlar.Yukle();
             a.Kurulu = false;
             a.Kaydet();
-            Kayit.Yaz("Kalıp Yedek kaldırıldı (görevler ve kısayol silindi; yedeklere dokunulmadı).");
-            MessageBox.Show("Kalıp Yedek kaldırıldı. Yedeklerin olduğu gibi duruyor.", "Kalıp Yedek", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            Kayit.Yaz(Program.Ad + " kaldırıldı (görevler ve kısayol silindi; yedeklere dokunulmadı).");
+            MessageBox.Show(Program.Ad + " kaldırıldı. Yedeklerin olduğu gibi duruyor.", Program.Ad, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        /// <summary>Kurulum dosyası iş bitince kendini siler (masaüstünde sadece "Kalıp Yedek" kısayolu kalır).</summary>
+        /// <summary>Kurulum dosyası iş bitince kendini siler (masaüstünde sadece programın kısayolu kalır).</summary>
         public static void KendiniSil(string exe)
         {
             try
@@ -137,7 +190,7 @@ namespace KalipYedek
             SuspendLayout();
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
-            Text = "Kalıp Yedek — Kurulum";
+            Text = Program.Ad + " — Kurulum";
             Icon = Tema.Simge;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -147,7 +200,7 @@ namespace KalipYedek
             ClientSize = new Size(480, 508);
 
             var logo = new LogoKutusu { Bounds = new Rectangle(24, 22, 44, 44) };
-            var baslik = new Label { AutoSize = true, Text = "Kalıp Yedek kuruluyor", Font = Tema.Kalin(15f), ForeColor = Tema.YaziRengi, BackColor = Tema.Arka, Location = new Point(80, 19) };
+            var baslik = new Label { AutoSize = true, Text = Program.Ad + " kuruluyor", Font = Tema.Kalin(15f), ForeColor = Tema.YaziRengi, BackColor = Tema.Arka, Location = new Point(80, 19) };
             var alt = new Label { AutoSize = true, Text = "Bir iki dakika sürer, bu sırada çalışmaya devam edebilirsin.", Font = Tema.Yazi(9f), ForeColor = Tema.Soluk, BackColor = Tema.Arka, Location = new Point(82, 49) };
             var kart = new Kart { Bounds = new Rectangle(24, 86, 432, 340) };
             adimlar = new AdimSatiri[AdimAdlari.Length];
@@ -181,7 +234,7 @@ namespace KalipYedek
             onizleme = true;
             adimlar[0].Durum(DurumSimgesi.Tur.Tamam, @"C:\KalipYedek");
             adimlar[1].Durum(DurumSimgesi.Tur.Tamam, "Cuma 11:58 ve kaçan yedek için açılışta.");
-            adimlar[2].Durum(DurumSimgesi.Tur.Tamam, "Masaüstünde \"Kalıp Yedek\"");
+            adimlar[2].Durum(DurumSimgesi.Tur.Tamam, "Masaüstünde \"" + Program.Ad + "\"");
             adimlar[3].Durum(DurumSimgesi.Tur.Tamam, "E: Yedek · NTFS · 864 GB boş · son yedek 23.04.2026");
             adimlar[4].Durum(DurumSimgesi.Tur.Tamam, "Çalışıyor (3 sn). Yedek sürerken kalıp çizmeye devam edilebilir.");
             adimlar[5].Durum(DurumSimgesi.Tur.Calisiyor, "104.176 dosya (5,4 GB). İlk yedek ~12 dk, sonra her hafta ~5 dk sürer (tahmini).");
@@ -240,7 +293,9 @@ namespace KalipYedek
             try
             {
                 Kurulum.KisayolOlustur(hedef);
-                Adim(2, DurumSimgesi.Tur.Tamam, "Masaüstünde \"Kalıp Yedek\"");
+                Kurulum.EskiKisayollariSil();
+                Kurulum.SimgeleriYenile(hedef);
+                Adim(2, DurumSimgesi.Tur.Tamam, "Masaüstünde \"" + Program.Ad + "\"");
             }
             catch (Exception ex)
             {
